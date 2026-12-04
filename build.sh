@@ -11,7 +11,11 @@ cd "$WORK_DIR/foot"
 git apply --check "$ROOT/windows-mouse.patch"
 git apply "$ROOT/windows-mouse.patch"
 
-meson setup build --wipe --buildtype=release
+if [[ -d build ]]; then
+    meson setup --reconfigure build --buildtype=release
+else
+    meson setup build --buildtype=release
+fi
 meson compile -C build
 
 echo "Built: $WORK_DIR/foot/build/foot"
