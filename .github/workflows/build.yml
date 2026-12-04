@@ -1,9 +1,13 @@
 name: Build patched foot
 
 on:
-  schedule:
-    - cron: "0 3 * * *"
   workflow_dispatch:
+    inputs:
+      foot_ref:
+        description: "Upstream foot branch or tag"
+        required: true
+        default: "master"
+        type: string
 
 permissions:
   contents: read
@@ -25,7 +29,14 @@ jobs:
 
       - name: Build patched foot
         run: |
-          BUILD_DIR="$RUNNER_TEMP/foot-build" ./build.sh master
+          BUILD_DIR="$RUNNER_TEMP/foot-build" ./build.sh "${{ inputs.foot_ref }}"
+
+      - name: Record upstream revision
+        run: |
+          git -C "$RUNNER_TEMP/foot-build/foot" rev-parse HEAD > "$RUNNER_TEMP/foot-build/foot-revision.txt"
+          git -C "$RUNNER_TEMP/foot-build/foot" describe --tags --always --dirty > "$RUNNER_TEMP/foot-build/foot-version.txt"
+          cat "$RUNNER_TEMP/foot-build/foot-revision.txt"
+          cat "$RUNNER_TEMP/foot-build/foot-version.txt"
 
       - name: Upload binary
         if: success()
@@ -35,4 +46,6 @@ jobs:
           path: |
             ${{ runner.temp }}/foot-build/foot/build/foot
             ${{ runner.temp }}/foot-build/foot/build/footclient
+            ${{ runner.temp }}/foot-build/foot-revision.txt
+            ${{ runner.temp }}/foot-build/foot-version.txt
           if-no-files-found: error
