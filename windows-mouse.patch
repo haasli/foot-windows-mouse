@@ -1,0 +1,51 @@
+diff --git a/input.c b/input.c
+index ed85dbb..8dcb15d 100644
+--- a/input.c
++++ b/input.c
+@@ -3254,11 +3254,42 @@ wl_pointer_button(void *data, struct wl_pointer *wl_pointer,
+             bool consumed = false;
+ 
+             if (cursor_is_on_grid && term_mouse_grabbed(term, seat)) {
+-                const struct key_binding *match =
+-                    match_mouse_binding(seat, term, button);
++                bool no_modifiers = true;
++                if (seat->wl_keyboard != NULL && seat->kbd.xkb_state != NULL) {
++                    xkb_mod_mask_t mods;
++                    get_current_modifiers(seat, &mods, NULL, 0, true);
++                    no_modifiers = mods == 0;
++                }
++
++                const bool selection_active =
++                    term->selection.coords.start.row >= 0 &&
++                    term->selection.coords.end.row >= 0;
+ 
+-                if (match != NULL)
+-                    consumed = execute_binding(seat, term, match, serial, 1);
++                if (seat->mouse.count == 1 && no_modifiers &&
++                    (button == BTN_RIGHT || button == BTN_LEFT))
++                {
++                    if (button == BTN_RIGHT) {
++                        if (selection_active) {
++                            selection_to_clipboard(seat, term, serial);
++                            selection_cancel(term);
++                        } else {
++                            selection_from_clipboard(seat, term, serial);
++                            term_reset_view(term);
++                        }
++                        consumed = true;
++                    } else if (selection_active) {
++                        selection_cancel(term);
++                        consumed = true;
++                    }
++                }
++
++                if (!consumed) {
++                    const struct key_binding *match =
++                        match_mouse_binding(seat, term, button);
++
++                    if (match != NULL)
++                        consumed = execute_binding(seat, term, match, serial, 1);
++                }
+             }
+ 
+             send_to_client = !consumed && cursor_is_on_grid;
