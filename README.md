@@ -107,3 +107,13 @@ BUILD_DIR="$PWD/work" ./build.sh
 
 `BUILD_DIR/foot` must be an empty or new checkout location for each fresh
 clone.
+
+## Automatic builds
+
+GitHub Actions runs a build every day at 03:00 UTC and also allows manual
+starts from the repository's **Actions** tab.
+
+The workflow clones upstream `master`, applies `windows-mouse.patch`, builds
+`foot` and `footclient`, and uploads the binaries as downloadable artifacts.
+If upstream foot changes and the patch no longer applies, the build fails
+instead of publishing an incorrect binary.

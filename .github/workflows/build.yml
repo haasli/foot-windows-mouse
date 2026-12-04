@@ -1,0 +1,38 @@
+name: Build patched foot
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            meson ninja-build pkg-config wayland-protocols \
+            libwayland-dev libpixman-1-dev libxkbcommon-dev \
+            libfcft-dev libtllist-dev libfontconfig1-dev \
+            libfreetype6-dev libharfbuzz-dev libutf8proc-dev scdoc
+
+      - name: Build patched foot
+        run: |
+          BUILD_DIR="$RUNNER_TEMP/foot-build" ./build.sh master
+
+      - name: Upload binary
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foot-linux-x64
+          path: |
+            ${{ runner.temp }}/foot-build/foot/build/foot
+            ${{ runner.temp }}/foot-build/foot/build/footclient
+          if-no-files-found: error
