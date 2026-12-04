@@ -38,16 +38,20 @@ jobs:
           cat "$RUNNER_TEMP/foot-build/foot-revision.txt"
           cat "$RUNNER_TEMP/foot-build/foot-version.txt"
 
+      - name: Prepare flat artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP/foot-ubuntu-x64"
+          cp "$RUNNER_TEMP/foot-build/foot/build/foot" "$RUNNER_TEMP/foot-ubuntu-x64/foot"
+          cp "$RUNNER_TEMP/foot-build/foot/build/footclient" "$RUNNER_TEMP/foot-ubuntu-x64/footclient"
+          cp "$RUNNER_TEMP/foot-build/foot-revision.txt" "$RUNNER_TEMP/foot-ubuntu-x64/foot-revision.txt"
+          cp "$RUNNER_TEMP/foot-build/foot-version.txt" "$RUNNER_TEMP/foot-ubuntu-x64/foot-version.txt"
+
       - name: Upload binary
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: foot-ubuntu-x64
-          path: |
-            ${{ runner.temp }}/foot-build/foot/build/foot
-            ${{ runner.temp }}/foot-build/foot/build/footclient
-            ${{ runner.temp }}/foot-build/foot-revision.txt
-            ${{ runner.temp }}/foot-build/foot-version.txt
+          path: ${{ runner.temp }}/foot-ubuntu-x64
           if-no-files-found: error
           retention-days: 90
 
@@ -76,15 +80,19 @@ jobs:
           cat "$RUNNER_TEMP/foot-build/foot-revision.txt"
           cat "$RUNNER_TEMP/foot-build/foot-version.txt"
 
+      - name: Prepare flat artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP/foot-arch-x64"
+          cp "$RUNNER_TEMP/foot-build/foot/build/foot" "$RUNNER_TEMP/foot-arch-x64/foot"
+          cp "$RUNNER_TEMP/foot-build/foot/build/footclient" "$RUNNER_TEMP/foot-arch-x64/footclient"
+          cp "$RUNNER_TEMP/foot-build/foot-revision.txt" "$RUNNER_TEMP/foot-arch-x64/foot-revision.txt"
+          cp "$RUNNER_TEMP/foot-build/foot-version.txt" "$RUNNER_TEMP/foot-arch-x64/foot-version.txt"
+
       - name: Upload binary
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: foot-arch-x64
-          path: |
-            ${{ runner.temp }}/foot-build/foot/build/foot
-            ${{ runner.temp }}/foot-build/foot/build/footclient
-            ${{ runner.temp }}/foot-build/foot-revision.txt
-            ${{ runner.temp }}/foot-build/foot-version.txt
+          path: ${{ runner.temp }}/foot-arch-x64
           if-no-files-found: error
           retention-days: 90

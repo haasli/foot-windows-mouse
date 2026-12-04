@@ -137,9 +137,16 @@ download the artifact matching the target system:
 - Ubuntu/Debian: `foot-ubuntu-x64`
 - Arch Linux: `foot-arch-x64`
 
-Each ZIP contains `foot`, `footclient`, `foot-revision.txt`, and
-`foot-version.txt`. Record the revision text so the downloaded binary can be
-identified later.
+Each ZIP contains the files directly at its root:
+
+```text
+foot
+footclient
+foot-revision.txt
+foot-version.txt
+```
+
+Record the revision text so the downloaded binary can be identified later.
 
 ### Ubuntu / Debian
 
