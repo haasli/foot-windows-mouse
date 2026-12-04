@@ -1,5 +1,7 @@
 # foot Windows-terminal mouse patch
 
+Upstream project: [dnkl/foot](https://codeberg.org/dnkl/foot)
+
 This repository contains only a patch for foot's mouse behavior. It does not
 contain a fork of the foot source tree.
 
