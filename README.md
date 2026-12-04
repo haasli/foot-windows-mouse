@@ -114,10 +114,85 @@ GitHub Actions builds are manual only. Start one from the repository's
 **Actions** tab and enter an upstream foot branch or tag. The default is
 `master`.
 
-Each successful run uploads `foot`, `footclient`, and text files containing
-the upstream commit and version. These artifacts preserve a usable historical
-build for the selected upstream source.
+Each successful run builds two separate distributions:
+
+- `foot-ubuntu-x64`: Ubuntu 24.04 build for Ubuntu/Debian-style systems
+- `foot-arch-x64`: Arch Linux build for Arch and Arch-derived systems
+
+Both artifacts contain `foot`, `footclient`, and text files containing the
+upstream commit and version. Use only the artifact for the target distribution;
+do not copy a binary between Ubuntu and Arch.
 
 Artifacts are retained according to the repository's Actions artifact
 retention setting. If upstream foot changes and the patch no longer applies,
 the build fails instead of publishing an incorrect binary.
+
+## Deploying a prebuilt binary
+
+Open the repository's **Actions** tab, select a successful manual run, and
+download the artifact matching the target system:
+
+- Ubuntu/Debian: `foot-ubuntu-x64`
+- Arch Linux: `foot-arch-x64`
+
+Each ZIP contains `foot`, `footclient`, `foot-revision.txt`, and
+`foot-version.txt`. Record the revision text so the downloaded binary can be
+identified later.
+
+### Ubuntu / Debian
+
+If upstream foot is already installed, keep the package installed for runtime
+libraries and terminfo. Test the downloaded binary first:
+
+```sh
+chmod +x foot footclient
+./foot
+```
+
+To install it alongside the distribution package under `/usr/local`:
+
+```sh
+sudo install -Dm755 foot /usr/local/bin/foot
+sudo install -Dm755 footclient /usr/local/bin/footclient
+```
+
+Close existing foot windows, then start `/usr/local/bin/foot`. Check the
+running binary with:
+
+```sh
+which -a foot
+readlink -f /proc/$(pgrep -n -x foot)/exe
+```
+
+If `/usr/local/bin/foot` must take precedence in shells where
+`/usr/local/bin` is not early in `PATH`, invoke it by full path or adjust
+`PATH`.
+
+### Arch Linux
+
+First ensure the normal runtime dependencies are installed; if foot is already
+installed by pacman, they should already be present:
+
+```sh
+sudo pacman -S --needed foot fcft tllist wayland libxkbcommon pixman
+```
+
+Test the downloaded binary:
+
+```sh
+chmod +x foot footclient
+./foot
+```
+
+To install under `/usr/local` alongside the pacman package:
+
+```sh
+sudo install -Dm755 foot /usr/local/bin/foot
+sudo install -Dm755 footclient /usr/local/bin/footclient
+```
+
+Close existing foot windows and start `/usr/local/bin/foot`.
+
+For Arch upgrades and package tracking, installing an `/usr/local` binary is
+less durable than a PKGBUILD or a package built from this patch. Use
+`/usr/local` for testing or as a temporary manual deployment.

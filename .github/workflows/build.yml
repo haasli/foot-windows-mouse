@@ -42,10 +42,49 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: foot-linux-x64
+          name: foot-ubuntu-x64
           path: |
             ${{ runner.temp }}/foot-build/foot/build/foot
             ${{ runner.temp }}/foot-build/foot/build/footclient
             ${{ runner.temp }}/foot-build/foot-revision.txt
             ${{ runner.temp }}/foot-build/foot-version.txt
           if-no-files-found: error
+          retention-days: 90
+
+  arch:
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --needed --noconfirm git base-devel meson ninja scdoc \
+            pkgconf wayland wayland-protocols libxkbcommon pixman fontconfig \
+            freetype2 harfbuzz fcft tllist
+
+      - uses: actions/checkout@v4
+
+      - name: Build patched foot
+        run: |
+          BUILD_DIR="$RUNNER_TEMP/foot-build" ./build.sh "${{ inputs.foot_ref }}"
+
+      - name: Record upstream revision
+        run: |
+          git -C "$RUNNER_TEMP/foot-build/foot" rev-parse HEAD > "$RUNNER_TEMP/foot-build/foot-revision.txt"
+          git -C "$RUNNER_TEMP/foot-build/foot" describe --tags --always --dirty > "$RUNNER_TEMP/foot-build/foot-version.txt"
+          cat "$RUNNER_TEMP/foot-build/foot-revision.txt"
+          cat "$RUNNER_TEMP/foot-build/foot-version.txt"
+
+      - name: Upload binary
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foot-arch-x64
+          path: |
+            ${{ runner.temp }}/foot-build/foot/build/foot
+            ${{ runner.temp }}/foot-build/foot/build/footclient
+            ${{ runner.temp }}/foot-build/foot-revision.txt
+            ${{ runner.temp }}/foot-build/foot-version.txt
+          if-no-files-found: error
+          retention-days: 90
